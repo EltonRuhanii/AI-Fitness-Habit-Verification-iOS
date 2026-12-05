@@ -17,6 +17,7 @@ final class AppContainer {
     let evidence: EvidenceService
     let verification: AIVerificationService
     let usability: UsabilityRepository
+    let reflections: ReflectionRepository
     let sync: SyncMonitor
     let notifications = NotificationScheduler()
     let notificationPreferences = NotificationPreferencesStore()
@@ -35,6 +36,7 @@ final class AppContainer {
         evidence: EvidenceService,
         verification: AIVerificationService,
         usability: UsabilityRepository,
+        reflections: ReflectionRepository,
         sync: SyncMonitor
     ) {
         self.configuration = configuration
@@ -48,6 +50,7 @@ final class AppContainer {
         self.evidence = evidence
         self.verification = verification
         self.usability = usability
+        self.reflections = reflections
         self.sync = sync
     }
 
@@ -68,6 +71,7 @@ final class AppContainer {
                 evidence: FirebaseEvidenceService(),
                 verification: FirebaseVerificationService(),
                 usability: FirestoreUsabilityRepository(monitor: sync),
+                reflections: FirestoreReflectionRepository(monitor: sync),
                 sync: sync
             )
         case .demo:
@@ -97,6 +101,7 @@ final class AppContainer {
             evidence: evidenceBackend,
             verification: evidenceBackend,
             usability: DemoUsabilityRepository(),
+            reflections: DemoReflectionRepository(),
             sync: sync
         )
     }

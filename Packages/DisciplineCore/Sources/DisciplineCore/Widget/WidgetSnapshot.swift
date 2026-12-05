@@ -32,6 +32,10 @@ public struct WidgetSnapshot: Codable, Equatable, Sendable {
     /// Tomorrow's main activities, so the widget is right after midnight without the app.
     public let nextDayItems: [Item]
     public let nextDayRemaining: Int
+    /// This week's activities × weekdays (large widget). Absent in snapshots from older builds.
+    public var week: WidgetWeek? = nil
+    /// Every day of the challenge (heatmap widget).
+    public var challengeMap: WidgetChallengeMap? = nil
 
     public init(day: DayKey, streak: Int, items: [Item], remaining: Int, challengeDay: Int?, challengeLength: Int?,
                 updatedAt: Date, nextDayItems: [Item] = [], nextDayRemaining: Int = 0) {

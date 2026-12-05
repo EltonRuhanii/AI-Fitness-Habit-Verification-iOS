@@ -33,7 +33,7 @@ final class EvidenceFlowModel {
     private var submittedEvidenceId: String?
 
     init(habit: Habit, store: HabitsStore, evidence: EvidenceService, verification: AIVerificationService,
-         performance: PerformanceLog) {
+         performance: PerformanceLog, quantity: Int? = nil) {
         self.habit = habit
         self.performance = performance
         self.store = store
@@ -41,7 +41,7 @@ final class EvidenceFlowModel {
         self.verificationService = verification
         self.criteria = VerificationCriteriaCatalog.bundled.criteria(for: habit.category)
         self.providerDescription = verification.providerDescription
-        self.quantity = store.defaultLogAmount(for: habit)
+        self.quantity = quantity ?? store.defaultLogAmount(for: habit)
     }
 
     var isBusy: Bool { phase == .uploading || phase == .verifying }

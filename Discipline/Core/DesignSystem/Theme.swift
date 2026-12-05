@@ -1,18 +1,34 @@
 import SwiftUI
 import UIKit
+import DisciplineCore
 
 /// Central design tokens. Views use these instead of literal colors/sizes so the visual
 /// language stays consistent and dark/light mode are handled in one place.
 enum Theme {
     enum Palette {
-        static let background = Color(light: 0xF4F4F7, dark: 0x0A0A0D)
-        static let surface = Color(light: 0xFFFFFF, dark: 0x15151B)
-        static let surfaceElevated = Color(light: 0xECECF1, dark: 0x1F1F28)
-        static let hairline = Color(light: 0x000000, dark: 0xFFFFFF).opacity(0.08)
+        // Dark mode is a deep indigo, with cards a few steps lighter.
+        static let background = Color(light: 0xF2F3FA, dark: 0x111651)
+        static let backgroundBottom = Color(light: 0xE8EAF7, dark: 0x0B0E38)
+        static let surface = Color(light: 0xFFFFFF, dark: 0x222A80)
+        static let surfaceElevated = Color(light: 0xE6E8F5, dark: 0x303A9C)
+        static let hairline = Color(light: 0x000000, dark: 0xFFFFFF).opacity(0.09)
 
-        static let textPrimary = Color(light: 0x0B0B10, dark: 0xF5F5F7)
-        static let textSecondary = Color(light: 0x5B5B66, dark: 0x9A9AA8)
-        static let textTertiary = Color(light: 0x8E8E99, dark: 0x5E5E6B)
+        static let textPrimary = Color(light: 0x0B0B1A, dark: 0xF5F6FF)
+        static let textSecondary = Color(light: 0x555A78, dark: 0xB4BBEB)
+        static let textTertiary = Color(light: 0x8A8FAE, dark: 0x7C86C9)
+
+        /// Violet for secondary actions (view toggles, the focus timer).
+        static let violet = Color(light: 0x6D5BF0, dark: 0x8B7CFF)
+
+        /// Background gradient for every top-level screen.
+        static let backgroundGradient = LinearGradient(colors: [background, backgroundBottom],
+                                                       startPoint: .top, endPoint: .bottom)
+
+        /// Per-habit colors (shared with the widget through `HabitPalette`).
+        static func habit(_ index: Int) -> Color {
+            let hexes = HabitPalette.hexes
+            return Color(hex: hexes[((index % hexes.count) + hexes.count) % hexes.count])
+        }
 
         /// Brand "ember" — streaks, primary actions.
         static let accent = Color(light: 0xF2541B, dark: 0xFF6B2C)
@@ -60,6 +76,10 @@ enum Theme {
 }
 
 extension Color {
+    init(hex: UInt32) {
+        self.init(uiColor: UIColor(hex: hex))
+    }
+
     /// A color that adapts to the current interface style.
     init(light: UInt32, dark: UInt32) {
         self.init(uiColor: UIColor { traits in

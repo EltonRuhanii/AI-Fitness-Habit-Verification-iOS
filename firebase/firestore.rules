@@ -176,6 +176,23 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // ---------- daily reflections (private mood check-ins) ----------
+    // Owner-only; never part of the research export. One document per participant and day.
+    function validReflection(reflectionId) {
+      let data = request.resource.data;
+      return ownsIncoming()
+        && idMatches(reflectionId)
+        && reflectionId == request.auth.uid + '_' + data.day
+        && data.day is string
+        && data.mood is int && data.mood >= 1 && data.mood <= 10
+        && data.note is string && data.note.size() <= 2000;
+    }
+    match /reflections/{reflectionId} {
+      allow read, delete: if ownsExisting();
+      allow create: if validReflection(reflectionId);
+      allow update: if ownsExisting() && validReflection(reflectionId) && unchanged(['id', 'userId', 'day']);
+    }
+
     // ---------- usability questionnaire (SUS) ----------
     // Pseudonymous (participant ID, no account ID), create-only, and readable only by
     // researchers (through the export, which recomputes the score from the answers).

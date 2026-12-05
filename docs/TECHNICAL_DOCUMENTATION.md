@@ -274,6 +274,7 @@ The design makes simple cheating harder but does not claim to make it impossible
 | `challenges` | UUID | client | `durationDays`, `startDate`/`endDate`, `rules` (locked once active), `status`, `rulesAcceptedAt`, `templateId` |
 | `dailyRecords` | `{participantId}_{day}` | **server only** | see §8 |
 | `usabilityResponses` | UUID | client (create once) | `participantId`, `trackingCondition`, `questionnaireVersion`, `responses[10]`, `score`, `challengeDay`, `submittedAt`; no account ID (§8.5) |
+| `reflections` | `{uid}_{day}` | client | `userId`, `day`, `mood` (1–10), `note` (≤ 2000 chars); owner read/write only, never exported, deleted with the account |
 | `research/assignment` | fixed | **server only** | permuted-block state |
 
 ### 4.2 Design decisions

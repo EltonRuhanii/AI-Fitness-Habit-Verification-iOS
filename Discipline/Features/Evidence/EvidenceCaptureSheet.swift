@@ -13,10 +13,11 @@ struct EvidenceCaptureSheet: View {
     @State private var cameraMessage: String?
     @State private var cameraDenied = false
 
-    init(habit: Habit, store: HabitsStore, container: AppContainer) {
+    /// `quantity`: pre-filled amount, e.g. the minutes of a finished focus session.
+    init(habit: Habit, store: HabitsStore, container: AppContainer, quantity: Int? = nil) {
         _model = State(initialValue: EvidenceFlowModel(
             habit: habit, store: store, evidence: container.evidence, verification: container.verification,
-            performance: container.performance
+            performance: container.performance, quantity: quantity
         ))
     }
 

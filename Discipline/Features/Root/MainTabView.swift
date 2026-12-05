@@ -2,7 +2,7 @@ import SwiftUI
 import DisciplineCore
 
 struct MainTabView: View {
-    enum Tab: Hashable { case today, progress, streak, profile }
+    enum Tab: Hashable { case today, habits, streak, progress, profile }
 
     @Environment(\.scenePhase) private var scenePhase
     @Environment(AppContainer.self) private var container
@@ -21,19 +21,24 @@ struct MainTabView: View {
                 .tabItem { Label("Today", systemImage: "sun.max.fill") }
                 .tag(Tab.today)
 
-            ProgressOverviewView()
-                .tabItem { Label("Progress", systemImage: "chart.bar.fill") }
-                .tag(Tab.progress)
+            HabitsBoardView()
+                .tabItem { Label("Habits", systemImage: "square.grid.3x3.fill") }
+                .tag(Tab.habits)
 
             StreakView()
                 .tabItem { Label("Streak", systemImage: "flame.fill") }
                 .tag(Tab.streak)
+
+            ProgressOverviewView()
+                .tabItem { Label("Progress", systemImage: "chart.bar.fill") }
+                .tag(Tab.progress)
 
             ProfileView()
                 .tabItem { Label("Profile", systemImage: "person.crop.circle.fill") }
                 .tag(Tab.profile)
         }
         .environment(habits)
+        .tint(Theme.Palette.violet)
         .fullScreenCover(isPresented: needsSetup) {
             RoutineSetupView()
                 .environment(habits)

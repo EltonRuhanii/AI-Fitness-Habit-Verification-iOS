@@ -110,4 +110,5 @@ public enum Collections {
     public static let exerciseSessions = "exerciseSessions"
     public static let dailyRecords = "dailyRecords"
     public static let usabilityResponses = "usabilityResponses"
+    public static let reflections = "reflections"
 }

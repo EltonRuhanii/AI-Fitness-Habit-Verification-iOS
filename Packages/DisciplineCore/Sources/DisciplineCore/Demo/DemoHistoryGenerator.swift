@@ -8,6 +8,7 @@ public struct DemoHistory: Sendable {
     public let completions: [HabitCompletion]
     public let tasks: [AccountabilityTask]
     public let sessions: [ExerciseSession]
+    public let reflections: [DailyReflection]
 }
 
 /// Deterministic history of a 90-day challenge that started `elapsedDays` ago:
@@ -56,6 +57,9 @@ public enum DemoHistoryGenerator {
         var rejectedRunDone = false
         var uncertainPlungeDone = false
         var workoutSkipDone = false
+        var reflections: [DailyReflection] = []
+        let notes = ["Lots of small wins today.", "Hard session, but done.", "Tired. Kept the streak anyway.",
+                     "Guitar chords are finally clicking.", "Good Spanish practice on the train."]
 
         func add(_ habit: Habit, _ day: DayKey, status: CompletionStatus, method: CompletionMethod,
                  quantity: Int = 1, taskId: String? = nil, id: String? = nil) {
@@ -140,8 +144,17 @@ public enum DemoHistoryGenerator {
             if let spanish = habit("Spanish"), offset != missedSpanishOffset {
                 evidence(spanish, day, quantity: offset % 4 == 0 ? 75 : 60)
             }
+            if offset % 2 == 0 || offset == missedSpanishOffset || offset == missedGuitarOffset {
+                let missed = offset == missedSpanishOffset || offset == missedGuitarOffset
+                let mood = missed ? 3 : 6 + (offset * 7) % 4
+                let time = day.startDate(calendar: calendar).addingTimeInterval(21 * 3600)
+                reflections.append(DailyReflection(userId: userId, day: day, mood: mood,
+                                                   note: missed ? "Missed a session. Streak reset." : notes[offset % notes.count],
+                                                   createdAt: time, updatedAt: time))
+            }
             day = day.adding(days: 1, calendar: calendar)
         }
-        return DemoHistory(challenge: challenge, habits: habits, completions: completions, tasks: tasks, sessions: sessions)
+        return DemoHistory(challenge: challenge, habits: habits, completions: completions, tasks: tasks, sessions: sessions,
+                           reflections: reflections)
     }
 }

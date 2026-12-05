@@ -187,7 +187,15 @@ The app only runs in challenge mode. Without an active or upcoming challenge, a 
 - **Lifecycle:** the challenge is marked `completed` after day 90. Abandoning keeps all history, stops its activities and returns to setup.
 - Free-form habits, the habit editor and custom challenges were removed from the app when it moved to challenge mode. The domain model still supports them (e.g. weekly targets via the feasibility rule), and older data keeps resolving correctly.
 
-### Home-screen widget
+### Habits board, focus timer and mood check-in
+
+- **Habits tab:** the challenge's activities in three views, switched with the button top right: a compact list (streak, today's minutes, one-tap action), a Monday–Sunday week grid (browse earlier weeks) and a heatmap of the whole challenge. Each activity has its own color, shared with the widgets.
+- **Focus timer:** the play button on a skill (or "Start focus session" on its page) opens a full-screen countdown (5–180 min, pause/resume). Finishing opens the normal photo-evidence flow with the practised minutes filled in, so a timed session is verified like any other log.
+- **"How's your day?":** a private daily mood rating (1–10) with an optional note, from the Today screen. Stored in `reflections`, readable only by the participant, deleted with the account and never exported.
+
+### Home-screen widgets
+
+Three widgets: **Today** (medium), **This week** (large: each main activity's Monday–Sunday checklist) and **Challenge map** (small: the 90 days as a heatmap with the streak).
 
 A medium widget shows the **streak** (top right) and the **first three unfinished main activities** of today (left), e.g. "Guitar · 25/60 min" or "Workout · Photo needed". The app writes a small `WidgetSnapshot` to a shared App Group after every change; the widget only renders it. The snapshot also carries tomorrow's activities, so after midnight the widget shows the new day (and a streak of 0 if the previous day wasn't finished) without opening the app.
 
@@ -299,6 +307,7 @@ docker run --rm -v "$PWD:/repo" -w /repo swift:6.1 swift test --package-path Pac
 | `exerciseSessions` | uuid | client | Immutable camera sessions with per-rep events |
 | `dailyRecords` | `{participantId}_{day}` | functions | Research snapshot per participant-day |
 | `usabilityResponses` | uuid | client (create once) | Pseudonymous SUS questionnaire answers |
+| `reflections` | `{uid}_{day}` | client | Private daily mood (1–10) and note; owner-only, not exported |
 
 ## Known limitations
 

@@ -13,6 +13,7 @@ enum DemoSeeder {
         for task in history.tasks { try container.accountability.save(task) }
         for completion in history.completions { try container.completions.save(completion) }
         for session in history.sessions { try container.exerciseSessions.save(session) }
+        for reflection in history.reflections { try container.reflections.save(reflection) }
         return history.completions.count
     }
 }

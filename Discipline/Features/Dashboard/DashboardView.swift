@@ -19,6 +19,9 @@ struct DashboardView: View {
                     SyncStatusBanner(monitor: store.sync, connectivity: container.connectivity)
                     challengeSection
                     content
+                    if store.activeChallenge != nil {
+                        ReflectionCard()
+                    }
                 }
                 .padding(Theme.Spacing.md)
             }
@@ -191,7 +194,8 @@ private struct CommitmentRow: View {
 
     var body: some View {
         HStack(spacing: Theme.Spacing.sm) {
-            HabitIcon(category: commitment.habit.category, isComplete: commitment.state == .done)
+            HabitIcon(category: commitment.habit.category, isComplete: commitment.state == .done,
+                      tint: Theme.Palette.habit(store.colorIndex(for: commitment.habit)))
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(commitment.habit.name)

@@ -74,7 +74,7 @@ extension View {
 
     /// Full-screen themed background used by every top-level screen.
     func screenBackground() -> some View {
-        background(Theme.Palette.background.ignoresSafeArea())
+        background(Theme.Palette.backgroundGradient.ignoresSafeArea())
     }
 }
 

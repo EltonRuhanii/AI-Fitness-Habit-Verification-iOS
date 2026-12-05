@@ -40,6 +40,7 @@ The project was established from scratch.
 | 12 | Testing & docs | ✅ | Security review (6 findings fixed, tested) and SECURITY_REVIEW.md; Progress screen (spec §34) with core calculator; deterministic demo history; XCUITest target with both spec flows in CI; TECHNICAL_DOCUMENTATION.md for the thesis |
 | 13 | Challenge mode | ✅ | App runs only as a 90-day challenge: routine setup (workouts, runs, two daily 60-min skills, extras), strict daily rule, skill skips cover the missing minutes; free habits/editor/custom challenges removed from the UI; everyone AI-assisted (`ai-only` design, switchable); skill evidence criteria (`criteria-v2`) |
 | 14 | Demo, widget, evaluation | ✅ | "Discipline Demo" scheme (auto sign-in, day-46 demo challenge); medium home-screen widget (streak + first three unfinished activities, midnight rollover); SUS usability questionnaire with server-side scoring in the export; on-device performance measurements with CSV export |
+| 15 | Redesign | ✅ | Indigo theme with a color per activity (`HabitPalette`); Habits tab with list / week / heatmap views (`HabitHistory` in core: per-day cells, per-activity streak); full-screen focus timer for skills that hands the minutes to the photo-evidence flow (`FocusSession`); private daily mood check-in with a 1–10 gauge (`reflections`, owner-only, not exported); large "This week" and small "Challenge map" widgets |
 
 ## Verification approach
 

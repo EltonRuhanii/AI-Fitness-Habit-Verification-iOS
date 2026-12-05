@@ -8,6 +8,7 @@ struct HabitDetailView: View {
     @State private var actionTarget: Habit?
     @State private var verificationSheet: VerificationDetailSheet.Source?
     @State private var skipping = false
+    @State private var focusHabit: Habit?
 
     private var habit: Habit? { store.habits.first { $0.id == habitId } }
 
@@ -22,6 +23,7 @@ struct HabitDetailView: View {
         .screenBackground()
         .navigationBarTitleDisplayMode(.inline)
         .habitCompletionFlow(target: $actionTarget)
+        .focusSessionFlow(habit: $focusHabit)
     }
 
     private func content(for habit: Habit) -> some View {
@@ -37,6 +39,18 @@ struct HabitDetailView: View {
         .safeAreaInset(edge: .bottom) {
             if habit.isActive {
                 VStack(spacing: Theme.Spacing.xs) {
+                    if habit.unit == .minutes, store.canLog(habit), store.progress(for: habit)?.isMet != true {
+                        Button {
+                            focusHabit = habit
+                        } label: {
+                            Label("Start focus session", systemImage: "timer")
+                                .font(Theme.Typography.headline)
+                                .frame(maxWidth: .infinity, minHeight: 50)
+                                .foregroundStyle(.white)
+                                .background(Capsule().fill(Theme.Palette.habit(store.colorIndex(for: habit))))
+                        }
+                        .accessibilityIdentifier("habit.focus")
+                    }
                     HabitPrimaryButton(habit: habit) { actionTarget = habit }
                     if store.canSkip(habit), let consequence = store.skipConsequence(for: habit) {
                         Button("Skip today (\(consequence.title.lowercased()))") { skipping = true }
@@ -60,7 +74,8 @@ struct HabitDetailView: View {
 
     private func header(_ habit: Habit) -> some View {
         HStack(spacing: Theme.Spacing.md) {
-            HabitIcon(category: habit.category, size: 60, isComplete: store.progress(for: habit)?.isMet == true)
+            HabitIcon(category: habit.category, size: 60, isComplete: store.progress(for: habit)?.isMet == true,
+                      tint: Theme.Palette.habit(store.colorIndex(for: habit)))
             VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
                 Text(habit.name)
                     .font(Theme.Typography.title)

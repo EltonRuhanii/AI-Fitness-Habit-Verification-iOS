@@ -21,6 +21,8 @@ final class HabitsStore {
     private(set) var completions: [HabitCompletion] = []
     private(set) var accountabilityTasks: [AccountabilityTask] = []
     private(set) var challenges: [Challenge] = []
+    /// Private daily mood check-ins, keyed by day.
+    private(set) var reflections: [DayKey: DailyReflection] = [:]
     /// True once the first challenge snapshot arrived, so setup isn't shown before data loads.
     private(set) var challengesLoaded = false
     private(set) var loadState: LoadState = .loading
@@ -39,6 +41,7 @@ final class HabitsStore {
     private let completionRepository: CompletionRepository
     private let accountabilityRepository: AccountabilityRepository
     private let challengeRepository: ChallengeRepository
+    private let reflectionRepository: ReflectionRepository
     private let notifications: NotificationScheduler
     private let notificationPreferences: NotificationPreferencesStore
     private var listeners: [Task<Void, Never>] = []
@@ -60,6 +63,7 @@ final class HabitsStore {
         self.completionRepository = container.completions
         self.accountabilityRepository = container.accountability
         self.challengeRepository = container.challenges
+        self.reflectionRepository = container.reflections
         self.notifications = container.notifications
         self.notificationPreferences = container.notificationPreferences
         self.sync = container.sync
@@ -136,6 +140,31 @@ final class HabitsStore {
         accountabilityTasks.first { $0.id == id }
     }
 
+    // MARK: Per-habit history (habits board, heatmap, widgets)
+
+    func colorIndex(for habit: Habit) -> Int {
+        HabitPalette.colorIndex(for: habit, among: habits)
+    }
+
+    func cells(for habit: Habit, from: DayKey, through: DayKey) -> [HabitDayCell] {
+        HabitHistory.cells(for: habit, from: from, through: through, completions: completions,
+                           policy: countingPolicy, today: today, calendar: calendar)
+    }
+
+    func habitStreak(for habit: Habit) -> Int {
+        HabitHistory.streak(for: habit, completions: completions, policy: countingPolicy, today: today, calendar: calendar)
+    }
+
+    // MARK: Reflections
+
+    var todayReflection: DailyReflection? { reflections[today] }
+
+    func saveReflection(mood: Int, note: String) throws {
+        var reflection = DailyReflection(userId: userId, day: today, mood: mood, note: note)
+        if let existing = reflections[today] { reflection.createdAt = existing.createdAt }
+        try reflectionRepository.save(reflection)
+    }
+
     func habit(id: String) -> Habit? {
         habits.first { $0.id == id }
     }
@@ -187,6 +216,19 @@ final class HabitsStore {
                 }
             } catch {
                 self?.loadState = .failed(AppError.from(error))
+            }
+        })
+        observeReflections()
+    }
+
+    private func observeReflections() {
+        listeners.append(Task { [weak self, reflectionRepository, userId] in
+            do {
+                for try await items in reflectionRepository.observeReflections(userId: userId) {
+                    self?.reflections = Dictionary(items.map { ($0.day, $0) }, uniquingKeysWith: { _, last in last })
+                }
+            } catch {
+                Log.data.error("Reflections stopped: \(error.localizedDescription, privacy: .public)")
             }
         })
     }
@@ -251,13 +293,19 @@ final class HabitsStore {
         let tomorrow = today.adding(days: 1, calendar: calendar)
         let nextDay = TodayCommitments.build(habits: activeHabits, completions: completions, today: tomorrow,
                                              condition: condition, policy: countingPolicy, calendar: calendar)
-        WidgetBridge.publish(WidgetSnapshot.make(
+        var snapshot = WidgetSnapshot.make(
             today: today,
             commitments: todayCommitments,
             streak: rules.streakEnabled ? streak.current : 0,
             progress: challengeProgress,
             nextDayCommitments: nextDay
-        ))
+        )
+        snapshot.week = WidgetWeek.make(habits: activeHabits, completions: completions, policy: countingPolicy,
+                                        today: today, calendar: calendar)
+        snapshot.challengeMap = activeChallenge.map {
+            WidgetChallengeMap.make(challenge: $0, days: streak.days, today: today, calendar: calendar)
+        }
+        WidgetBridge.publish(snapshot)
     }
 
     /// Notification permission is requested in context: when the challenge is started.

@@ -61,17 +61,29 @@ struct HabitIcon: View {
     let category: HabitCategory
     var size: CGFloat = 44
     var isComplete = false
+    /// The habit's own color; without one the brand gradient is used.
+    var tint: Color?
 
     var body: some View {
         RoundedRectangle(cornerRadius: size * 0.3, style: .continuous)
-            .fill(isComplete ? AnyShapeStyle(Theme.Palette.success.opacity(0.18)) : AnyShapeStyle(Theme.Palette.accent.opacity(0.14)))
+            .fill(background)
             .frame(width: size, height: size)
             .overlay(
                 Image(systemName: category.symbolName)
                     .font(.system(size: size * 0.42, weight: .semibold))
-                    .foregroundStyle(isComplete ? AnyShapeStyle(Theme.Palette.success) : AnyShapeStyle(Theme.Palette.emberGradient))
+                    .foregroundStyle(foreground)
             )
             .accessibilityHidden(true)
+    }
+
+    private var background: AnyShapeStyle {
+        if let tint { return AnyShapeStyle(tint.opacity(0.2)) }
+        return isComplete ? AnyShapeStyle(Theme.Palette.success.opacity(0.18)) : AnyShapeStyle(Theme.Palette.accent.opacity(0.14))
+    }
+
+    private var foreground: AnyShapeStyle {
+        if let tint { return AnyShapeStyle(tint) }
+        return isComplete ? AnyShapeStyle(Theme.Palette.success) : AnyShapeStyle(Theme.Palette.emberGradient)
     }
 }
 

@@ -116,7 +116,7 @@ export async function deleteUserData(db: Firestore, uid: string): Promise<void> 
   const writer = db.bulkWriter();
   const byOwner: [string, string][] = [
     ["habits", "userId"], ["habitCompletions", "userId"], ["evidence", "userId"], ["verifications", "userId"],
-    ["accountabilityTasks", "userId"], ["exerciseSessions", "userId"], ["challenges", "ownerId"],
+    ["accountabilityTasks", "userId"], ["exerciseSessions", "userId"], ["challenges", "ownerId"], ["reflections", "userId"],
   ];
   for (const [collection, field] of byOwner) {
     const snapshot = await db.collection(collection).where(field, "==", uid).get();

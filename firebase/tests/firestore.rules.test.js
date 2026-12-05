@@ -244,6 +244,28 @@ test('SUS responses: own participant id, valid answers, create-only, researcher-
   await assertSucceeds(getDoc(doc(researcher, 'usabilityResponses/s1')));
 });
 
+// ---------- reflections ----------
+test('reflections: owner-only, one per day, valid mood and note', async () => {
+  const reflection = (overrides = {}) => ({
+    id: 'alice_2026-09-28', userId: 'alice', day: '2026-09-28', mood: 7, note: 'Good day.',
+    createdAt: new Date(), updatedAt: new Date(), ...overrides,
+  });
+  await assertSucceeds(setDoc(doc(alice(), 'reflections/alice_2026-09-28'), reflection()));
+  await assertSucceeds(getDoc(doc(alice(), 'reflections/alice_2026-09-28')));
+  await assertSucceeds(updateDoc(doc(alice(), 'reflections/alice_2026-09-28'), { mood: 9, note: 'Even better.' }));
+  await assertFails(getDoc(doc(bob(), 'reflections/alice_2026-09-28')), 'private to the owner');
+  await assertFails(setDoc(doc(bob(), 'reflections/alice_2026-09-28'), reflection({ userId: 'bob' })));
+  await assertFails(updateDoc(doc(alice(), 'reflections/alice_2026-09-28'), { day: '2026-09-29' }), 'day is fixed');
+  await assertFails(setDoc(doc(alice(), 'reflections/alice_2026-09-29'), reflection()), 'id must be uid_day');
+  await assertFails(setDoc(doc(alice(), 'reflections/alice_2026-09-30'),
+    reflection({ id: 'alice_2026-09-30', day: '2026-09-30', mood: 11 })));
+  await assertFails(setDoc(doc(alice(), 'reflections/alice_2026-10-01'),
+    reflection({ id: 'alice_2026-10-01', day: '2026-10-01', note: 'x'.repeat(2001) })));
+  const researcher = env.authenticatedContext('r', { researcher: true }).firestore();
+  await assertFails(getDoc(doc(researcher, 'reflections/alice_2026-09-28')), 'not part of the research data');
+  await assertSucceeds(deleteDoc(doc(alice(), 'reflections/alice_2026-09-28')));
+});
+
 // ---------- storage ----------
 test('evidence photos are private, JPEG-only and immutable', async () => {
   const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xd9]);
